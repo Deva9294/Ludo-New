@@ -226,7 +226,7 @@ func _update_game_labels() -> void:
   return
  var suffix := " • CPU" if cpu_mode and current_player == 1 else ""
  info_label.text = "%s PLAYER%s%s" % [NAMES[_color_index(current_player)], "S" if player_count > 2 else "", suffix]
- info_label.add_theme_color_override("font_color", COLORS[current_player])
+ info_label.add_theme_color_override("font_color", COLORS[_color_index(current_player)])
  if is_instance_valid(dice_button):
   dice_button.disabled = not can_roll or (cpu_mode and current_player == 1)
   dice_button.text = "🎲  ROLL DICE" if can_roll else "SELECT A TOKEN"
@@ -237,7 +237,7 @@ func _roll_dice() -> void:
  dice_value = randi_range(1, 6)
  can_roll = false
  selected_token = -1
- status_text = "%s rolled %d" % [NAMES[current_player], dice_value]
+ status_text = "%s rolled %d" % [NAMES[_color_index(current_player)], dice_value]
  _update_game_labels()
  queue_redraw()
  if cpu_mode and current_player == 1:
@@ -251,7 +251,7 @@ func _roll_dice() -> void:
   elif movable.size() == 1:
    _move_token(movable[0])
   else:
-   status_text = "Tap one of your highlighted tokens"
+   status_text = "Tap one of your highlighted tokens"\n   queue_redraw()
 
 func _get_movable_tokens(player: int) -> Array[int]:
  var result: Array[int] = []
@@ -366,7 +366,7 @@ func _token_screen_position(player: int, token: int) -> Vector2:
    [Vector2i(10,2),Vector2i(12,2),Vector2i(10,4),Vector2i(12,4)]]
   grid = yards[_color_index(player)][token]
  elif progress < 52:
-  grid = TRACK[(STARTS[player] + progress) % 52]
+  grid = TRACK[(STARTS[_color_index(player)] + progress) % 52]
  else:
   grid = HOME_LANES[_color_index(player)][progress - 52]
  return board_rect.position + Vector2((grid.x + 0.5) * cell_size, (grid.y + 0.5) * cell_size)
@@ -400,7 +400,7 @@ func _draw_board() -> void:
  for p in range(4):
   for cell in HOME_LANES[p]:
    var rect := Rect2(board_rect.position + Vector2(cell) * cell_size, Vector2.ONE * cell_size)
-   draw_rect(rect, COLORS[_color_index(p)].lightened(0.2))
+   draw_rect(rect, COLORS[p].lightened(0.2))
    draw_rect(rect, Color("#ffffff"), false, 2)
  for idx in SAFE:
   var cell: Vector2i = TRACK[idx]
