@@ -56,6 +56,7 @@ jobs:
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp /tmp/godot-templates/templates/android_debug.apk "$HOME/.local/share/godot/export_templates/4.3.stable/"
           cp /tmp/godot-templates/templates/android_release.apk "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          cp /tmp/godot-templates/templates/android_source.zip "$HOME/.local/share/godot/export_templates/4.3.stable/"
       - name: Configure Android debug signing
         run: |
           mkdir -p "$HOME/.android" "$HOME/.config/godot"
