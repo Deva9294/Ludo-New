@@ -1,0 +1,19 @@
+name: Godot validation
+
+on:
+  pull_request:
+  push:
+    branches: [main, godot-offline-ludo]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Import project resources
+        run: godot --headless --editor --path . --quit
+      - name: Parse and load main scene
+        run: godot --headless --path . --editor --quit-after 2
