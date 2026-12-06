@@ -3,6 +3,11 @@ extends Control
 const COLORS := [Color("#e84b4b"), Color("#39a96b"), Color("#3d83e8"), Color("#f2c94c")]
 const NAMES := ["RED", "GREEN", "BLUE", "YELLOW"]
 const STARTS := [0, 13, 26, 39]
+
+func _color_index(player: int) -> int:
+ if player_count == 2:
+  return [0, 2][player]
+ return player
 const SAFE := [0, 8, 13, 21, 26, 34, 39, 47]
 const TRACK := [
  Vector2i(6,1),Vector2i(6,2),Vector2i(6,3),Vector2i(6,4),Vector2i(6,5),
@@ -203,7 +208,7 @@ func _build_game_ui() -> void:
  info_label = Label.new()
  info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  info_label.add_theme_font_size_override("font_size", 20)
- info_label.add_theme_color_override("font_color", COLORS[current_player])
+ info_label.add_theme_color_override("font_color", COLORS[_color_index(current_player)])
  top.add_child(info_label)
  var bottom := VBoxContainer.new()
  bottom.anchor_left = 0.08
@@ -220,7 +225,7 @@ func _update_game_labels() -> void:
  if not is_instance_valid(info_label):
   return
  var suffix := " • CPU" if cpu_mode and current_player == 1 else ""
- info_label.text = "%s PLAYER%s%s" % [NAMES[current_player], "S" if player_count > 2 else "", suffix]
+ info_label.text = "%s PLAYER%s%s" % [NAMES[_color_index(current_player)], "S" if player_count > 2 else "", suffix]
  info_label.add_theme_color_override("font_color", COLORS[current_player])
  if is_instance_valid(dice_button):
   dice_button.disabled = not can_roll or (cpu_mode and current_player == 1)
@@ -279,7 +284,7 @@ func _move_token(token_index: int) -> void:
   return
  tokens[current_player][token_index] = next
  if next >= 0 and next < 52:
-  var absolute: int = (STARTS[current_player] + next) % 52
+  var absolute: int = (STARTS[_color_index(current_player)] + next) % 52
   if not SAFE.has(absolute):
    for p in range(player_count):
     if p == current_player:
@@ -288,7 +293,7 @@ func _move_token(token_index: int) -> void:
      var enemy_progress: int = tokens[p][t]
      if enemy_progress >= 0 and enemy_progress < 52 and (STARTS[p] + enemy_progress) % 52 == absolute:
       tokens[p][t] = -1
-      status_text = "Captured %s token!" % NAMES[p]
+      status_text = "Captured %s token!" % NAMES[_color_index(p)]
  if tokens[current_player].count(57) == 4:
   finished_players.append(current_player)
   status_text = "%s WINS!" % NAMES[current_player]
@@ -359,11 +364,11 @@ func _token_screen_position(player: int, token: int) -> Vector2:
    [Vector2i(2,10),Vector2i(4,10),Vector2i(2,12),Vector2i(4,12)],
    [Vector2i(10,10),Vector2i(12,10),Vector2i(10,12),Vector2i(12,12)],
    [Vector2i(10,2),Vector2i(12,2),Vector2i(10,4),Vector2i(12,4)]]
-  grid = yards[player][token]
+  grid = yards[_color_index(player)][token]
  elif progress < 52:
   grid = TRACK[(STARTS[player] + progress) % 52]
  else:
-  grid = HOME_LANES[player][progress - 52]
+  grid = HOME_LANES[_color_index(player)][progress - 52]
  return board_rect.position + Vector2((grid.x + 0.5) * cell_size, (grid.y + 0.5) * cell_size)
 
 func _draw() -> void:
@@ -395,7 +400,7 @@ func _draw_board() -> void:
  for p in range(4):
   for cell in HOME_LANES[p]:
    var rect := Rect2(board_rect.position + Vector2(cell) * cell_size, Vector2.ONE * cell_size)
-   draw_rect(rect, COLORS[p].lightened(0.2))
+   draw_rect(rect, COLORS[_color_index(p)].lightened(0.2))
    draw_rect(rect, Color("#ffffff"), false, 2)
  for idx in SAFE:
   var cell: Vector2i = TRACK[idx]
@@ -416,8 +421,8 @@ func _draw_tokens() -> void:
    var pos := _token_screen_position(p, t)
    var movable := not can_roll and p == current_player and _get_movable_tokens(p).has(t)
    draw_circle(pos + Vector2(0, 5), cell_size * 0.34, Color(0,0,0,0.25))
-   draw_circle(pos, cell_size * 0.31, COLORS[p].lightened(0.15))
-   draw_circle(pos, cell_size * 0.24, COLORS[p])
+   draw_circle(pos, cell_size * 0.31, COLORS[_color_index(p)].lightened(0.15))
+   draw_circle(pos, cell_size * 0.24, COLORS[_color_index(p)])
    draw_circle(pos - Vector2(cell_size*0.07,cell_size*0.08), cell_size * 0.07, Color("#ffffff"))
    if movable:
     draw_arc(pos, cell_size * 0.42, 0, TAU, 48, Color("#ffffff"), 4.0, true)
