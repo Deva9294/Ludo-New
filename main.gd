@@ -251,7 +251,8 @@ func _roll_dice() -> void:
   elif movable.size() == 1:
    _move_token(movable[0])
   else:
-   status_text = "Tap one of your highlighted tokens"\n   queue_redraw()
+   status_text = "Tap one of your highlighted tokens"
+   queue_redraw()
 
 func _get_movable_tokens(player: int) -> Array[int]:
  var result: Array[int] = []
