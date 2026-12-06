@@ -279,7 +279,7 @@ func _move_token(token_index: int) -> void:
   return
  tokens[current_player][token_index] = next
  if next >= 0 and next < 52:
-  var absolute := (STARTS[current_player] + next) % 52
+  var absolute: int = (STARTS[current_player] + next) % 52
   if not SAFE.has(absolute):
    for p in range(player_count):
     if p == current_player:
@@ -370,7 +370,7 @@ func _draw() -> void:
  draw_rect(Rect2(Vector2.ZERO, size), Color("#090f1c"))
  if screen != "game":
   return
- var board_size := min(size.x * 0.94, size.y * 0.62)
+ var board_size: float = min(size.x * 0.94, size.y * 0.62)
  cell_size = board_size / 15.0
  board_rect = Rect2(Vector2((size.x - board_size) / 2.0, size.y * 0.19), Vector2(board_size, board_size))
  _draw_board()
@@ -384,7 +384,7 @@ func _draw_board() -> void:
   Rect2(0,0,6,6),Rect2(0,9,6,6),Rect2(9,9,6,6),Rect2(9,0,6,6)
  ]
  for p in range(4):
-  var r := base_cells[p]
+  var r: Rect2 = base_cells[p]
   var base := Rect2(board_rect.position + Vector2(r.position.x, r.position.y) * cell_size, r.size * cell_size)
   draw_rect(base, COLORS[p].darkened(0.08))
   draw_rect(base.grow(-cell_size * 0.7), Color("#f7f8fb"))
@@ -398,7 +398,7 @@ func _draw_board() -> void:
    draw_rect(rect, COLORS[p].lightened(0.2))
    draw_rect(rect, Color("#ffffff"), false, 2)
  for idx in SAFE:
-  var cell := TRACK[idx]
+  var cell: Vector2i = TRACK[idx]
   var center := board_rect.position + (Vector2(cell) + Vector2(0.5,0.5)) * cell_size
   draw_circle(center, cell_size * 0.19, Color("#f2c94c"))
  var center_rect := Rect2(board_rect.position + Vector2(6,6) * cell_size, Vector2(3,3) * cell_size)
