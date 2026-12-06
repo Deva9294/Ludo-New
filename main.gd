@@ -291,12 +291,12 @@ func _move_token(token_index: int) -> void:
      continue
     for t in range(4):
      var enemy_progress: int = tokens[p][t]
-     if enemy_progress >= 0 and enemy_progress < 52 and (STARTS[p] + enemy_progress) % 52 == absolute:
+     if enemy_progress >= 0 and enemy_progress < 52 and (STARTS[_color_index(p)] + enemy_progress) % 52 == absolute:
       tokens[p][t] = -1
       status_text = "Captured %s token!" % NAMES[_color_index(p)]
  if tokens[current_player].count(57) == 4:
   finished_players.append(current_player)
-  status_text = "%s WINS!" % NAMES[current_player]
+  status_text = "%s WINS!" % NAMES[_color_index(current_player)]
   _show_winner()
   return
  var extra := dice_value == 6
@@ -330,10 +330,10 @@ func _show_winner() -> void:
  box.add_theme_constant_override("separation", 22)
  overlay.add_child(box)
  var win := Label.new()
- win.text = "🏆  %s WINS!" % NAMES[current_player]
+ win.text = "🏆  %s WINS!" % NAMES[_color_index(current_player)]
  win.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  win.add_theme_font_size_override("font_size", 42)
- win.add_theme_color_override("font_color", COLORS[current_player])
+ win.add_theme_color_override("font_color", COLORS[_color_index(current_player)])
  box.add_child(win)
  _make_button("PLAY AGAIN", func(): _start_game(player_count, cpu_mode), box)
  _make_button("MAIN MENU", Callable(self, "_show_menu"), box)
