@@ -1,4 +1,4 @@
-name: Godot validation and Android APK
+name: Godot validation
 
 on:
   pull_request:
@@ -17,24 +17,3 @@ jobs:
         run: godot --headless --editor --path . --quit
       - name: Parse and load main scene
         run: godot --headless --path . --editor --quit-after 2
-
-  android-debug:
-    needs: validate
-    runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Import project resources
-        run: godot --headless --editor --path . --quit
-      - name: Export Android debug APK
-        run: |
-          mkdir -p build
-          godot --headless --path . --export-debug "Android" build/DevaCore-Ludo-debug.apk
-      - name: Upload Android APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: DevaCore-Ludo-Android-debug
-          path: build/DevaCore-Ludo-debug.apk
-          if-no-files-found: error
