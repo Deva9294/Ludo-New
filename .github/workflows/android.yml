@@ -21,11 +21,24 @@ jobs:
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/templates.tpz
           unzip -q /tmp/templates.tpz -d /tmp/godot-templates
           cp /tmp/godot-templates/templates/* ~/.local/share/godot/export_templates/4.3.0.stable/
-      - name: Export Android APK
+      - name: Verify project and export preset
         run: |
-          mkdir -p build
-          godot --headless --editor --path . --quit
-          godot --headless --path . --export-debug "Android" build/DevaCore-Ludo.apk
+          echo "Workspace: $GITHUB_WORKSPACE"
+          pwd
+          ls -la
+          git ls-files
+          test -f "$GITHUB_WORKSPACE/project.godot"
+          test -f "$GITHUB_WORKSPACE/export_presets.cfg"
+          cp "$GITHUB_WORKSPACE/export_presets.cfg" /tmp/export_presets.cfg
+      - name: Import and export Android APK
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/build"
+          godot --headless --editor --path "$GITHUB_WORKSPACE" --quit
+          # Restore the tracked preset in case editor import rewrites project metadata.
+          cp /tmp/export_presets.cfg "$GITHUB_WORKSPACE/export_presets.cfg"
+          test -s "$GITHUB_WORKSPACE/export_presets.cfg"
+          godot --headless --path "$GITHUB_WORKSPACE" --export-debug "Android" "$GITHUB_WORKSPACE/build/DevaCore-Ludo.apk"
+          test -s "$GITHUB_WORKSPACE/build/DevaCore-Ludo.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: DevaCore-Ludo-Android
