@@ -10,6 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
       - name: Setup Godot
         uses: chickensoft-games/setup-godot@v2
         with:
@@ -24,9 +33,9 @@ jobs:
       - name: Verify project and export preset
         run: |
           echo "Workspace: $GITHUB_WORKSPACE"
-          pwd
-          ls -la
-          git ls-files
+          godot --version
+          java -version
+          echo "ANDROID_HOME=$ANDROID_HOME"
           test -f "$GITHUB_WORKSPACE/project.godot"
           test -f "$GITHUB_WORKSPACE/export_presets.cfg"
           cp "$GITHUB_WORKSPACE/export_presets.cfg" /tmp/export_presets.cfg
@@ -34,10 +43,8 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/build"
           godot --headless --editor --path "$GITHUB_WORKSPACE" --quit
-          # Restore the tracked preset in case editor import rewrites project metadata.
           cp /tmp/export_presets.cfg "$GITHUB_WORKSPACE/export_presets.cfg"
-          test -s "$GITHUB_WORKSPACE/export_presets.cfg"
-          godot --headless --path "$GITHUB_WORKSPACE" --export-debug "Android" "$GITHUB_WORKSPACE/build/DevaCore-Ludo.apk"
+          godot --headless --verbose --path "$GITHUB_WORKSPACE" --export-debug "Android" "$GITHUB_WORKSPACE/build/DevaCore-Ludo.apk"
           test -s "$GITHUB_WORKSPACE/build/DevaCore-Ludo.apk"
       - uses: actions/upload-artifact@v4
         with:
