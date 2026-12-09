@@ -17,10 +17,10 @@ jobs:
           use-dotnet: false
       - name: Install Android export templates
         run: |
-          mkdir -p ~/.local/share/godot/export_templates/4.3.0.stable
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/templates.tpz
           unzip -q /tmp/templates.tpz -d /tmp/godot-templates
-          cp /tmp/godot-templates/templates/* ~/.local/share/godot/export_templates/4.3.0.stable/
+          cp /tmp/godot-templates/templates/* ~/.local/share/godot/export_templates/4.3.stable/
       - name: Verify project and export preset
         run: |
           echo "Workspace: $GITHUB_WORKSPACE"
