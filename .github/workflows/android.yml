@@ -68,11 +68,10 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
       - name: Import and export Android APK
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ env.HOME }}/.android/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
           mkdir -p "$GITHUB_WORKSPACE/build"
           godot --headless --editor --path "$GITHUB_WORKSPACE" --quit
           cp /tmp/export_presets.cfg "$GITHUB_WORKSPACE/export_presets.cfg"
