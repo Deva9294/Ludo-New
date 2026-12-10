@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 jobs:
   export:
     runs-on: ubuntu-latest
@@ -28,7 +31,9 @@ jobs:
           fi
           echo "Using $SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
+          echo "Installed Android SDK packages:"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --list_installed | grep -E "platform-tools|platforms;android-34|build-tools;34.0.0|cmake;3.10.2.4988404|ndk;23.2.8568313" || true
       - name: Setup Godot
         uses: chickensoft-games/setup-godot@v2
         with:
@@ -50,8 +55,6 @@ jobs:
           test -f "$GITHUB_WORKSPACE/export_presets.cfg"
           cp "$GITHUB_WORKSPACE/export_presets.cfg" /tmp/export_presets.cfg
       - name: Configure Godot Android paths
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" -noprompt
@@ -65,6 +68,10 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
       - name: Import and export Android APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ env.HOME }}/.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p "$GITHUB_WORKSPACE/build"
           godot --headless --editor --path "$GITHUB_WORKSPACE" --quit
