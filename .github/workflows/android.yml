@@ -79,6 +79,12 @@ jobs:
           godot --headless --verbose --path "$GITHUB_WORKSPACE" --export-debug "Android" "$GITHUB_WORKSPACE/build/DevaCore-Ludo.apk" 2>&1 | tee "$GITHUB_WORKSPACE/build/export-diagnostics.log"
           test -s "$GITHUB_WORKSPACE/build/DevaCore-Ludo.apk"
       - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DevaCore-Ludo-Build-Diagnostics
+          path: build/*-diagnostics.log
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
         with:
           name: DevaCore-Ludo-Android
           path: build/DevaCore-Ludo.apk
