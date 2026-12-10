@@ -16,10 +16,12 @@ var rolled := false
 var message := "TAP ROLL DICE"
 var winner := -1
 var player_count := 4
+var active_players: Array[int] = [0, 1, 2, 3]
 var selected_piece := -1
 var roll_button := Rect2(220, 1010, 280, 150)
 
 func _ready() -> void:
+	active_players = [0, 1, 2, 3]
 	for p in range(4):
 		pieces.append([ -1, -1, -1, -1 ])
 	queue_redraw()
@@ -169,12 +171,17 @@ func _move_piece(i: int) -> void:
 func _finish_turn(extra: bool) -> void:
 	rolled = false
 	dice = 0
-	if not extra: current_player = (current_player + 1) % player_count
+	if not extra:
+		var turn_index := active_players.find(current_player)
+		if turn_index < 0:
+			turn_index = 0
+		current_player = active_players[(turn_index + 1) % active_players.size()]
 	message = "TAP ROLL DICE"
 	queue_redraw()
 
 
 func _reset_game() -> void:
+	active_players = [0, 2] if player_count == 2 else ([0, 1, 2] if player_count == 3 else [0, 1, 2, 3])
 	pieces.clear()
 	for p in range(4):
 		pieces.append([-1, -1, -1, -1])
