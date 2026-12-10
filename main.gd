@@ -28,6 +28,10 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, 720, 1280), Color("#10182d"))
 	draw_string(ThemeDB.fallback_font, Vector2(210, 72), "DEVACORE STUDIO", HORIZONTAL_ALIGNMENT_CENTER, 300, 25, Color("#ff9d32"))
 	draw_string(ThemeDB.fallback_font, Vector2(185, 120), "L U D O", HORIZONTAL_ALIGNMENT_CENTER, 350, 46, Color.WHITE)
+	for count in range(2, 5):
+		var r := Rect2(225 + (count - 2) * 95, 135, 82, 30)
+		draw_rect(r, Color("#ff7a00") if player_count == count else Color("#293650"), true, 8)
+		draw_string(ThemeDB.fallback_font, Vector2(r.position.x + 28, 157), str(count) + "P", HORIZONTAL_ALIGNMENT_LEFT, 50, 18, Color.WHITE)
 	_draw_board()
 	for p in range(4):
 		for i in range(4):
@@ -62,16 +66,17 @@ func _draw_board() -> void:
 			draw_circle(pos, 8, Color("#ffb300"))
 
 func _track_pos(n: int) -> Vector2:
+	# 52 track cells: alternating seven-cell straight sections and six-cell turns.
 	var pts: Array[Vector2] = []
-	for x in range(0, 6): pts.append(Vector2(300 + x * 40, 445))
-	for y in range(0, 6): pts.append(Vector2(500, 245 + y * 40))
-	for x in range(0, 6): pts.append(Vector2(420 + x * 40, 485))
-	for y in range(0, 6): pts.append(Vector2(660, 525 + y * 40))
-	for x in range(0, 6): pts.append(Vector2(420 - x * 40, 725))
-	for y in range(0, 6): pts.append(Vector2(380, 725 - y * 40))
-	for x in range(0, 6): pts.append(Vector2(340 - x * 40, 485))
-	for y in range(0, 6): pts.append(Vector2(100, 445 - y * 40))
-	return pts[n % pts.size()]
+	for x in range(7): pts.append(Vector2(260 + x * 40, 445))
+	for y in range(6): pts.append(Vector2(500, 245 + y * 40))
+	for x in range(7): pts.append(Vector2(420 + x * 40, 485))
+	for y in range(6): pts.append(Vector2(660, 525 + y * 40))
+	for x in range(7): pts.append(Vector2(420 - x * 40, 725))
+	for y in range(6): pts.append(Vector2(380, 725 - y * 40))
+	for x in range(7): pts.append(Vector2(340 - x * 40, 485))
+	for y in range(6): pts.append(Vector2(100, 445 - y * 40))
+	return pts[posmod(n, 52)]
 
 func _draw_piece(p: int, i: int) -> void:
 	var step: int = pieces[p][i]
@@ -96,7 +101,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		_handle_tap(event.position)
 
 func _handle_tap(pos: Vector2) -> void:
-	if winner >= 0: return
+	if winner >= 0:
+		_reset_game()
+		return
+	if not rolled and pos.y >= 130 and pos.y <= 170 and pos.x >= 225 and pos.x <= 505:
+		var choice := clampi(2 + int((pos.x - 225) / 95), 2, 4)
+		if choice != player_count:
+			player_count = choice
+			_reset_game()
+		return
 	if roll_button.has_point(pos) and not rolled:
 		dice = randi_range(1, 6)
 		rolled = true
@@ -157,5 +170,18 @@ func _finish_turn(extra: bool) -> void:
 	rolled = false
 	dice = 0
 	if not extra: current_player = (current_player + 1) % player_count
+	message = "TAP ROLL DICE"
+	queue_redraw()
+
+
+func _reset_game() -> void:
+	pieces.clear()
+	for p in range(4):
+		pieces.append([-1, -1, -1, -1])
+	current_player = 0
+	dice = 0
+	rolled = false
+	winner = -1
+	selected_piece = -1
 	message = "TAP ROLL DICE"
 	queue_redraw()
